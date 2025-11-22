@@ -1,0 +1,226 @@
+<nav style="
+    background:#007bff;
+    padding: 15px;
+    text-align: center;
+">
+    <a href="index.html" style="color:white; margin:0 15px; text-decoration:none;">الرئيسية</a>
+    <a href="members.html" style="color:white; margin:0 15px; text-decoration:none;">المنخرطين</a>
+    <a href="payments.html" style="color:white; margin:0 15px; text-decoration:none;">الأداءات</a>
+    <a href="subscriptions.html" style="color:white; margin:0 15px; text-decoration:none;">الاشتراكات</a>
+    <a href="maintenance.html" style="color:white; margin:0 15px; text-decoration:none;">الصيانة</a>
+    <a href="admin.html" style="color:white; margin:0 15px; text-decoration:none;">الإدارة</a>
+    <a href="contact.html" style="color:white; margin:0 15px; text-decoration:none;">اتصل بنا</a>
+    <a href="about.html" style="color:white; margin:0 15px; text-decoration:none;">معلومات</a>
+</nav>
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة إدارة الجمعية</title>
+    <style>
+        body {
+            font-family: 'El Messiri', Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+        }
+
+        nav {
+            background: #007bff;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav button {
+            background: white;
+            color: #007bff;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        nav button.active {
+            background: #0056b3;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #ccc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ccc;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        h2 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <button class="tab-btn active" data-tab="membership">طلبات الانخراط</button>
+        <button class="tab-btn" data-tab="subscriptions">الاشتراكات</button>
+        <button class="tab-btn" data-tab="payments">الأداءات</button>
+        <button class="tab-btn" data-tab="maintenance">الصيانة</button>
+        <button class="tab-btn" data-tab="contact">رسائل اتصل بنا</button>
+    </nav>
+
+    <!-- طلبات الانخراط -->
+    <div id="membership" class="tab-content" style="display:block;">
+        <h2>طلبات الانخراط</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>رقم الهاتف</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody id="membershipList"></tbody>
+        </table>
+    </div>
+
+    <!-- الاشتراكات -->
+    <div id="subscriptions" class="tab-content">
+        <h2>الاشتراكات</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>نوع الاشتراك</th>
+                    <th>المبلغ</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody id="subscriptionsList"></tbody>
+        </table>
+    </div>
+
+    <!-- الأداءات -->
+    <div id="payments" class="tab-content">
+        <h2>الأداءات</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>المبلغ</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody id="paymentsList"></tbody>
+        </table>
+    </div>
+
+    <!-- الصيانة -->
+    <div id="maintenance" class="tab-content">
+        <h2>الصيانة</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>المهمة</th>
+                    <th>الوصف</th>
+                    <th>التاريخ</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody id="maintenanceList"></tbody>
+        </table>
+    </div>
+
+    <!-- رسائل اتصل بنا -->
+    <div id="contact" class="tab-content">
+        <h2>رسائل اتصل بنا</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>البريد</th>
+                    <th>الرسالة</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody id="contactList"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // تبويبات
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabs.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tabId = btn.dataset.tab;
+                contents.forEach(c => c.style.display = c.id === tabId ? 'block' : 'none');
+            });
+        });
+
+        // مثال بيانات افتراضية (يمكن استبدالها بـ LocalStorage)
+        const membershipData = JSON.parse(localStorage.getItem('members') || '[]');
+        const subscriptionsData = JSON.parse(localStorage.getItem('subscriptions') || '[]');
+        const paymentsData = JSON.parse(localStorage.getItem('payments') || '[]');
+        const maintenanceData = JSON.parse(localStorage.getItem('maintenance') || '[]');
+        const contactData = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+
+        function fillTable(id, data, keys) {
+            const tbody = document.getElementById(id);
+            tbody.innerHTML = '';
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                keys.forEach(k => {
+                    const td = document.createElement('td');
+                    td.textContent = item[k] || '';
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        fillTable('membershipList', membershipData, ['name', 'email', 'phone', 'date']);
+        fillTable('subscriptionsList', subscriptionsData, ['name', 'type', 'amount', 'date']);
+        fillTable('paymentsList', paymentsData, ['name', 'amount', 'date']);
+        fillTable('maintenanceList', maintenanceData, ['task', 'description', 'date', 'status']);
+        fillTable('contactList', contactData, ['name', 'email', 'message', 'date']);
+    </script>
+
+</body>
+
+</html>

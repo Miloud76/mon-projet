@@ -1,0 +1,277 @@
+<nav style="
+    background:#007bff;
+    padding: 15px;
+    text-align: center;
+">
+    <a href="index.html" style="color:white; margin:0 15px; text-decoration:none;">الرئيسية</a>
+    <a href="members.html" style="color:white; margin:0 15px; text-decoration:none;">المنخرطين</a>
+    <a href="payments.html" style="color:white; margin:0 15px; text-decoration:none;">الأداءات</a>
+    <a href="subscriptions.html" style="color:white; margin:0 15px; text-decoration:none;">الاشتراكات</a>
+    <a href="maintenance.html" style="color:white; margin:0 15px; text-decoration:none;">الصيانة</a>
+    <a href="admin.html" style="color:white; margin:0 15px; text-decoration:none;">الإدارة</a>
+    <a href="contact.html" style="color:white; margin:0 15px; text-decoration:none;">اتصل بنا</a>
+    <a href="about.html" style="color:white; margin:0 15px; text-decoration:none;">معلومات</a>
+</nav>
+<h2>تحديث بانر الصفحة الرئيسية</h2>
+<textarea id="bannerInput" rows="3" cols="50" placeholder="اكتب هنا نص البانر..."></textarea><br>
+<button onclick="updateBanner()">تحديث البانر</button>
+
+<script>
+    function updateBanner() {
+        const text = document.getElementById('bannerInput').value;
+        localStorage.setItem('bannerText', text); // حفظ النص
+        alert('تم تحديث البانر بنجاح!');
+    }
+</script>
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة المتقدمة - جمعية تسيير بئر الخلالقة</title>
+    <style>
+        body {
+            font-family: 'El Messiri', Arial, sans-serif;
+            direction: rtl;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        h2 {
+            color: #007bff;
+            margin-top: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #007bff;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        input,
+        select {
+            padding: 5px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+        }
+
+        .form-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 5px #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>طلبات الانخراط</h2>
+    <div class="form-container">
+        <input id="reqName" placeholder="الاسم">
+        <input id="reqEmail" placeholder="البريد الإلكتروني">
+        <input id="reqPhone" placeholder="الهاتف">
+        <button onclick="addRequest()">إضافة طلب</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>البريد الإلكتروني</th>
+                <th>الهاتف</th>
+                <th>الحالة</th>
+                <th>أفعال</th>
+            </tr>
+        </thead>
+        <tbody id="requests-body"></tbody>
+    </table>
+
+    <h2>الأداءات</h2>
+    <div class="form-container">
+        <input id="payName" placeholder="المنخرط">
+        <input id="payAmount" placeholder="المبلغ">
+        <input id="payDate" type="date">
+        <select id="payStatus">
+            <option value="مدفوع">مدفوع</option>
+            <option value="غير مدفوع">غير مدفوع</option>
+        </select>
+        <button onclick="addPayment()">إضافة أداء</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>المنخرط</th>
+                <th>المبلغ</th>
+                <th>تاريخ الدفع</th>
+                <th>الحالة</th>
+                <th>أفعال</th>
+            </tr>
+        </thead>
+        <tbody id="payments-body"></tbody>
+    </table>
+
+    <h2>الاشتراكات</h2>
+    <div class="form-container">
+        <input id="subName" placeholder="المنخرط">
+        <input id="subType" placeholder="نوع الاشتراك">
+        <input id="subStart" type="date">
+        <input id="subEnd" type="date">
+        <button onclick="addSubscription()">إضافة اشتراك</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>المنخرط</th>
+                <th>نوع الاشتراك</th>
+                <th>تاريخ البداية</th>
+                <th>تاريخ النهاية</th>
+                <th>أفعال</th>
+            </tr>
+        </thead>
+        <tbody id="subscriptions-body"></tbody>
+    </table>
+
+    <script>
+        // البيانات من LocalStorage
+        let requests = JSON.parse(localStorage.getItem('requests') || '[]');
+        let payments = JSON.parse(localStorage.getItem('payments') || '[]');
+        let subscriptions = JSON.parse(localStorage.getItem('subscriptions') || '[]');
+
+        // ======== طلبات الانخراط =========
+        function displayRequests() {
+            const tbody = document.getElementById('requests-body');
+            tbody.innerHTML = '';
+            requests.forEach((req, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+            <td>${req.name}</td>
+            <td>${req.email}</td>
+            <td>${req.phone}</td>
+            <td>${req.status || 'قيد المراجعة'}</td>
+            <td>
+                <button onclick="approveRequest(${index})">قبول</button>
+                <button onclick="rejectRequest(${index})">رفض</button>
+                <button onclick="deleteRequest(${index})">حذف</button>
+            </td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addRequest() {
+            const name = document.getElementById('reqName').value;
+            const email = document.getElementById('reqEmail').value;
+            const phone = document.getElementById('reqPhone').value;
+            if (name && email && phone) {
+                requests.push({ name, email, phone });
+                localStorage.setItem('requests', JSON.stringify(requests));
+                displayRequests();
+                document.getElementById('reqName').value = '';
+                document.getElementById('reqEmail').value = '';
+                document.getElementById('reqPhone').value = '';
+            }
+        }
+
+        function approveRequest(index) { requests[index].status = 'تم القبول'; saveAndDisplayRequests(); }
+        function rejectRequest(index) { requests[index].status = 'تم الرفض'; saveAndDisplayRequests(); }
+        function deleteRequest(index) { requests.splice(index, 1); saveAndDisplayRequests(); }
+        function saveAndDisplayRequests() { localStorage.setItem('requests', JSON.stringify(requests)); displayRequests(); }
+
+        // ======== الأداءات =========
+        function displayPayments() {
+            const tbody = document.getElementById('payments-body');
+            tbody.innerHTML = '';
+            payments.forEach((p, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+            <td>${p.name}</td>
+            <td>${p.amount}</td>
+            <td>${p.date}</td>
+            <td>${p.status}</td>
+            <td><button onclick="deletePayment(${index})">حذف</button></td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addPayment() {
+            const name = document.getElementById('payName').value;
+            const amount = document.getElementById('payAmount').value;
+            const date = document.getElementById('payDate').value;
+            const status = document.getElementById('payStatus').value;
+            if (name && amount && date && status) {
+                payments.push({ name, amount, date, status });
+                localStorage.setItem('payments', JSON.stringify(payments));
+                displayPayments();
+                document.getElementById('payName').value = '';
+                document.getElementById('payAmount').value = '';
+                document.getElementById('payDate').value = '';
+            }
+        }
+
+        function deletePayment(index) { payments.splice(index, 1); localStorage.setItem('payments', JSON.stringify(payments)); displayPayments(); }
+
+        // ======== الاشتراكات =========
+        function displaySubscriptions() {
+            const tbody = document.getElementById('subscriptions-body');
+            tbody.innerHTML = '';
+            subscriptions.forEach((s, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+            <td>${s.name}</td>
+            <td>${s.type}</td>
+            <td>${s.start}</td>
+            <td>${s.end}</td>
+            <td><button onclick="deleteSubscription(${index})">حذف</button></td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addSubscription() {
+            const name = document.getElementById('subName').value;
+            const type = document.getElementById('subType').value;
+            const start = document.getElementById('subStart').value;
+            const end = document.getElementById('subEnd').value;
+            if (name && type && start && end) {
+                subscriptions.push({ name, type, start, end });
+                localStorage.setItem('subscriptions', JSON.stringify(subscriptions));
+                displaySubscriptions();
+                document.getElementById('subName').value = '';
+                document.getElementById('subType').value = '';
+                document.getElementById('subStart').value = '';
+                document.getElementById('subEnd').value = '';
+            }
+        }
+
+        function deleteSubscription(index) { subscriptions.splice(index, 1); localStorage.setItem('subscriptions', JSON.stringify(subscriptions)); displaySubscriptions(); }
+
+        // عرض البيانات عند التحميل
+        displayRequests();
+        displayPayments();
+        displaySubscriptions();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,166 @@
+<nav style="
+    background:#007bff;
+    padding: 15px;
+    text-align: center;
+">
+    <a href="index.html" style="color:white; margin:0 15px; text-decoration:none;">الرئيسية</a>
+    <a href="members.html" style="color:white; margin:0 15px; text-decoration:none;">المنخرطين</a>
+    <a href="payments.html" style="color:white; margin:0 15px; text-decoration:none;">الأداءات</a>
+    <a href="subscriptions.html" style="color:white; margin:0 15px; text-decoration:none;">الاشتراكات</a>
+    <a href="maintenance.html" style="color:white; margin:0 15px; text-decoration:none;">الصيانة</a>
+    <a href="admin.html" style="color:white; margin:0 15px; text-decoration:none;">الإدارة</a>
+    <a href="contact.html" style="color:white; margin:0 15px; text-decoration:none;">اتصل بنا</a>
+    <a href="about.html" style="color:white; margin:0 15px; text-decoration:none;">معلومات</a>
+</nav>
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأداءات - جمعية تسيير بئر الخلالقة</title>
+    <style>
+        body {
+            font-family: 'El Messiri', Arial, sans-serif;
+            direction: rtl;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2,
+        h3 {
+            color: #007bff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #007bff;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        form {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+            margin-top: 20px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>الأداءات</h2>
+
+    <!-- نموذج إضافة أداء جديد -->
+    <h3>تسجيل أداء جديد</h3>
+    <form id="paymentForm">
+        <input type="text" id="memberName" placeholder="الاسم أو رقم العضوية" required>
+        <input type="number" id="amount" placeholder="المبلغ" required>
+        <select id="paymentMethod">
+            <option value="نقدي">نقدي</option>
+            <option value="بطاقة">بطاقة</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+        </select>
+        <button type="button" onclick="addPayment()">تسجيل الأداء</button>
+    </form>
+
+    <!-- جدول الأداءات -->
+    <table id="paymentsTable">
+        <thead>
+            <tr>
+                <th>الاسم / رقم العضوية</th>
+                <th>المبلغ</th>
+                <th>طريقة الدفع</th>
+                <th>تاريخ الأداء</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        // جلب الأداءات من LocalStorage
+        let payments = JSON.parse(localStorage.getItem("payments") || "[]");
+
+        function renderTable() {
+            const tbody = document.querySelector("#paymentsTable tbody");
+            tbody.innerHTML = ""; // تفريغ الجدول قبل إعادة العرض
+            payments.forEach(p => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                <td>${p.name}</td>
+                <td>${p.amount} درهم</td>
+                <td>${p.method}</td>
+                <td>${p.date}</td>
+            `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addPayment() {
+            const name = document.getElementById("memberName").value.trim();
+            const amount = document.getElementById("amount").value.trim();
+            const method = document.getElementById("paymentMethod").value;
+
+            if (!name || !amount) {
+                alert("يرجى تعبئة جميع الحقول!");
+                return;
+            }
+
+            const newPayment = {
+                name,
+                amount,
+                method,
+                date: new Date().toLocaleDateString()
+            };
+
+            payments.push(newPayment);
+            localStorage.setItem("payments", JSON.stringify(payments));
+            renderTable();
+
+            // إعادة تعيين النموذج
+            document.getElementById("paymentForm").reset();
+            alert("تم تسجيل الأداء بنجاح!");
+        }
+
+        // عرض الجدول عند تحميل الصفحة
+        renderTable();
+    </script>
+
+</body>
+
+</html>

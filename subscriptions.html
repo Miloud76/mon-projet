@@ -1,0 +1,143 @@
+<nav style="
+    background:#007bff;
+    padding: 15px;
+    text-align: center;
+">
+    <a href="index.html" style="color:white; margin:0 15px; text-decoration:none;">الرئيسية</a>
+    <a href="members.html" style="color:white; margin:0 15px; text-decoration:none;">المنخرطين</a>
+    <a href="payments.html" style="color:white; margin:0 15px; text-decoration:none;">الأداءات</a>
+    <a href="subscriptions.html" style="color:white; margin:0 15px; text-decoration:none;">الاشتراكات</a>
+    <a href="maintenance.html" style="color:white; margin:0 15px; text-decoration:none;">الصيانة</a>
+    <a href="admin.html" style="color:white; margin:0 15px; text-decoration:none;">الإدارة</a>
+    <a href="contact.html" style="color:white; margin:0 15px; text-decoration:none;">اتصل بنا</a>
+    <a href="about.html" style="color:white; margin:0 15px; text-decoration:none;">معلومات</a>
+</nav>
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلبات الانخراط - جمعية تسيير بئر الخلالقة</title>
+    <style>
+        body {
+            font-family: 'El Messiri', Arial, sans-serif;
+            direction: rtl;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #007bff;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        input,
+        button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        .add-request {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>طلبات الانخراط الجديدة</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>اسم المتقدم</th>
+                <th>البريد الإلكتروني</th>
+                <th>رقم الهاتف</th>
+                <th>حالة الطلب</th>
+            </tr>
+        </thead>
+        <tbody id="requests-body">
+            <!-- الطلبات ستظهر هنا -->
+        </tbody>
+    </table>
+
+    <div class="add-request">
+        <h3>تقديم طلب جديد</h3>
+        <input type="text" id="reqName" placeholder="الاسم الكامل">
+        <input type="email" id="reqEmail" placeholder="البريد الإلكتروني">
+        <input type="text" id="reqPhone" placeholder="رقم الهاتف">
+        <button onclick="addRequest()">إرسال الطلب</button>
+    </div>
+
+    <script>
+        // بيانات الطلبات مخزنة محليًا (يمكن لاحقًا ربط قاعدة بيانات)
+        let requests = JSON.parse(localStorage.getItem('requests') || '[]');
+
+        function displayRequests() {
+            const tbody = document.getElementById('requests-body');
+            tbody.innerHTML = '';
+            requests.forEach((req, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${req.name}</td>
+                    <td>${req.email}</td>
+                    <td>${req.phone}</td>
+                    <td>
+                        ${req.status || 'قيد المراجعة'}
+                        <button onclick="approveRequest(${index})">قبول</button>
+                        <button onclick="rejectRequest(${index})">رفض</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addRequest() {
+            const name = document.getElementById('reqName').value;
+            const email = document.getElementById('reqEmail').value;
+            const phone = document.getElementById('reqPhone').value;
+
+            if (!name || !email || !phone) {
+                alert('المرجو ملء جميع الحقول');
+                return;
+            }
+
+            requests.push({ name, email, phone, status: 'قيد المراجعة' });
+            localStorage.setItem('requests', JSON.stringify(requests));
+            displayRequests();
+
+            // مسح الحقول بعد الإضافة
+            document.getElementById('reqName').value = '';
+            document.getElementById('reqEmail').value = '';
+            document.getElementById('reqPhone').value = '';
+        }
+
+        function approveRequest(index) {
+            requests[index].status = 'تم القبول';
+            localStorage.setItem('requests', JSON.stringify(requests));
+            displayRequests();
+        }
+
+        function rejectRequest(index) {
+            requests[index].status = 'تم الرفض';
+            localStorage.setItem('requests', JSON.stringify(requests));
+            displayRequests();
+        }
+
+        displayRequests();
+    </script>
+</body>
+
+</html>

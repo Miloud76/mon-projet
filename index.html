@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصفحة الرئيسية - جمعية تسيير بئر الخلالقة</title>
+    <style>
+        body {
+            font-family: 'El Messiri', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+            background: #f4f4f4;
+        }
+
+        .banner {
+            width: 100%;
+            background-color: #00aaff;
+            color: white;
+            font-size: 26px;
+            text-align: center;
+            padding: 20px 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            /* يبدأ من اليسار */
+        }
+
+        .banner-img {
+            width: 50px;
+            /* حجم الصورة */
+            height: 50px;
+            margin-right: 15px;
+            animation: moveImg 4s linear infinite;
+        }
+
+        @keyframes moveImg {
+            0% {
+                transform: translateX(0);
+            }
+
+            50% {
+                transform: translateX(20px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .banner p {
+            display: inline-block;
+            white-space: nowrap;
+            animation: slide 30s linear infinite;
+        }
+
+        @keyframes slide {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .blink {
+            color: red;
+            font-weight: bold;
+            animation: blinkAnim 10s infinite;
+        }
+
+        @keyframes blinkAnim {
+
+            0%,
+            50%,
+            100% {
+                opacity: 1;
+            }
+
+            25%,
+            75% {
+                opacity: 0;
+            }
+        }
+
+        nav {
+            background: #007bff;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 12px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .content {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        .summary h2,
+        .quick-links h2 {
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+
+        .summary p,
+        .summary ul {
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .summary ul li {
+            margin-bottom: 5px;
+        }
+
+        .quick-links a {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .quick-links a:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="banner">
+        <img src="c:\Users\benta\Pictures\logo.png" alt="ابتسامة" style="height:20px; margin-left:2px;">
+        <p id="banner-text"></p>
+    </div>
+
+    <nav>
+        <a href="index.html">الرئيسية</a>
+        <a href="members.html">المنخرطين</a>
+        <a href="payments.html">الأداءات</a>
+        <a href="subscriptions.html">الاشتراكات</a>
+        <a href="maintenance.html">الصيانة</a>
+        <a href="admin.html">الإدارة</a>
+        <a href="contact.html">اتصل بنا</a>
+        <a href="about.html">معلومات</a>
+    </nav>
+
+    <div class="content">
+        <div class="summary">
+            <h2>ملخص الجمعية</h2>
+            <p>عدد المنخرطين الحاليين: <span id="count">0</span></p>
+            <p>آخر ثلاثة منخرطين تم إضافتهم:</p>
+            <ul id="recent"></ul>
+        </div>
+        <div class="quick-links">
+            <h2>روابط سريعة</h2>
+            <a href="members.html">المنخرطين</a>
+            <a href="payments.html">الأداءات</a>
+            <a href="subscriptions.html">الاشتراكات</a>
+            <a href="maintenance.html">الصيانة</a>
+        </div>
+    </div>
+
+    <script>
+        // ---------------- بانر ديناميكي ----------------
+        const bannerEl = document.getElementById('banner-text');
+        const savedBanner = localStorage.getItem('bannerText');
+
+        if (savedBanner && savedBanner.trim() !== "") {
+            // عرض النص من الإدارة مباشرة
+            bannerEl.innerHTML = savedBanner;
+        } else {
+            // النصوص الافتراضية تتحرك كل 4 ثواني
+            const bannerTexts = [
+                "<span class='blink'>عاجل:</span> تحديث المنخرطين",
+                "أخبار الجمعية",
+                "تنبيهات مهمة",
+                "فعاليات الأسبوع"
+            ];
+            let bannerIndex = 0;
+            bannerEl.innerHTML = bannerTexts[bannerIndex];
+
+            setInterval(() => {
+                bannerIndex = (bannerIndex + 1) % bannerTexts.length;
+                bannerEl.innerHTML = bannerTexts[bannerIndex];
+            }, 4000);
+        }
+
+        // ---------------- ملخص المنخرطين ----------------
+        const members = JSON.parse(localStorage.getItem('members') || '[]');
+        document.getElementById('count').innerText = members.length;
+        const recentList = document.getElementById('recent');
+        members.slice(-3).forEach(m => {
+            const li = document.createElement('li');
+            li.innerText = `${m.name} - ${m.phone}`;
+            recentList.appendChild(li);
+        });
+    </script>
+
+</body>
+
+</html>
